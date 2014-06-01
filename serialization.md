@@ -82,6 +82,7 @@ public class Person implements Serializable {
      }
 }
 ```
+## Переопределяемая сериализация
 Помимо <i>Serializable</i> есть интерфейс (его наследник) <i>Externalizable</i>. 
 При реализации этого интерфейса необходимо переопределить <i>readExternal</i> и <i>writeExternal</i> (публичные методы, на входе <i>ObjectInput</i>, <i>ObjectOutput</i>)
 <u>Класс, реализующий Externalizable</u> ([Person.java](https://github.com/alexkhitev/prepare_for_sertificate/blob/master/src/ru/akhitev/prepare_for_sertificate/specialist/serialization/Person.java))</br>
@@ -135,4 +136,6 @@ public class Person implements Externalizable {
      }
 }
 ```
+## Сериализация XML
+
 [![IMAGE ALT TEXT HERE](http://img.youtube.com/vi/-d5PvZ0nlp0/default.jpg)](http://www.youtube.com/watch?v=8cOBo6uq95Y&list=PLOUJEo1gm88qM_xi49r57r5L_l7TyKL_B&index=5)

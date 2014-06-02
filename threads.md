@@ -18,7 +18,48 @@
 1. Создать экземпляр класса, наследника `Thread`<br/>
 2. переопределить метод `run`<br/>
 3. Вызвать метод `start` (а не `run`, иначе, будет выполнен в том же потоке)<br/>
+```java
+class MyThread1 extends Thread{
+   MyThread1(){
+      super("name");
+   }
+   public void run(){
+      ...
+   }
+}
+```
+```java
+Class Demo{
+   public static void main(String[] args){
+      MyThread1 thread = new MyThread1();
+      thread.start();
+   }
+}
+```
 ## Интерфейс Runnable
 Альтернативный способ создания потока Позволяет избежать наследования от Thread.<br/>
 Имеет один метод `run`, который необходимо реализовать.<br/>
 Для запуска кода из `run` нужно класс, реализующий интерфейс `Runnable` передать на вход конструктору класса `Thread`.<br/>
+Для того, чтобы избежать кода
+```java
+Thread thread = new Thread(new MyThread);
+thread.start();
+```
+Где то за пределами класса, реализующего `Runnable` (для упрощения использования), можно сделать у реализации конструктор, который сам будет запускать поток с выполнением своего же `run`.
+```java
+class MyThread2 implements Runnable{
+   MyThread(this,"name").start();
+   public void run(){
+      ...
+   }
+}
+```
+## Использование анонимного класса
+
+```java
+new Thread(){
+   public void run(){
+      ...
+   }
+}.start();
+```

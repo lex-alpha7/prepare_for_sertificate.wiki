@@ -142,7 +142,7 @@ List l = Arrays.asList( names );
 List l = new ArrayList( Arrays.asList( names ) );
 ```
 Будет создана копия массива, представленного, как список. И в нее уже можно добавлять элементы и удалять из списка.
-## Статические методы классов `Collections` и `Arrays`
+## Статические методы классов Collections и Arrays
 ### Сортировка
 ```java
 Collections.sort(array);

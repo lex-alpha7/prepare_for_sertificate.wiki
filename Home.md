@@ -7,3 +7,4 @@
 4. [Типы данных](data_types)
 5. [Коллекции](coolections)
 6. [ООП](oop)
+7. [Исключения](exceptions)

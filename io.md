@@ -140,3 +140,5 @@ Book 2
 400
 Book 3
 ```
+
+[![IMAGE ALT TEXT HERE](http://img.youtube.com/vi/-d5PvZ0nlp0/default.jpg)](http://www.youtube.com/watch?v=8cOBo6uq95Y&list=PLOUJEo1gm88qM_xi49r57r5L_l7TyKL_B&index=5)

@@ -116,7 +116,7 @@ import java.io.IOException;
             );
         }
 ```
-[https://github.com/alexkhitev/prepare_for_sertificate/blob/master/src/ru/akhitev/prepare_for_sertificate/specialist/io/books.xml](books.xml)
+[books.xml](https://github.com/alexkhitev/prepare_for_sertificate/blob/master/src/ru/akhitev/prepare_for_sertificate/specialist/io/books.xml)
 ```xml
 <?xml version="1.0" ?>
 <books>

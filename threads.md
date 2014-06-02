@@ -74,3 +74,56 @@ thread.join(1000); // Нет загрузки ЦП
 while(thread.isAlive()){...} // Загружаем CPU работой
 ```
 Лучше не использовать просто `join` а использовать `join(миллисекунды)`
+
+## Выполнение потоков после завершения родителя
+[MyThread1](https://github.com/alexkhitev/prepare_for_sertificate/blob/master/src/ru/akhitev/prepare_for_sertificate/specialist/threads/MyThread1.java)
+```java
+public class MyThread1 extends Thread{
+
+    @Override
+    public void run(){
+        for (int i=0; i<30; i++)
+            System.out.printf("Name = %s, i = %d\n", Thread.currentThread().getName(), i);
+    }
+
+}
+```
+[MyThread2](https://github.com/alexkhitev/prepare_for_sertificate/blob/master/src/ru/akhitev/prepare_for_sertificate/specialist/threads/MyThread2.java)
+```java
+public class MyThread2 implements Runnable {
+    public Thread thread;
+
+    public MyThread2(){
+        thread = new Thread(this); // Можно было старт реализовать тут же
+    }
+
+    @Override
+    public void run() {
+        for (int i=0; i<30; i++)
+            System.out.printf("Name = %s, i = %d\n", Thread.currentThread().getName(), i);
+    }
+}
+```
+[Main](https://github.com/alexkhitev/prepare_for_sertificate/blob/master/src/ru/akhitev/prepare_for_sertificate/specialist/threads/Main2.java)
+```java
+public class Main {
+    public static void main(String[] args) throws Exception{
+        final MyThread1 myThread1 = new MyThread1(); // Классический подход
+        MyThread2 myThread2 = new MyThread2(); // Создание потока реализовано в конструкторе.
+        System.out.printf("myThread1 демон? : %s; myThread2 демон? : %s\n",myThread1.isDaemon(), myThread2.thread.isDaemon());
+        myThread1.start();
+        myThread2.thread.start(); // start вынесен в main, чтобы видеть, что это поток, а не объект
+
+        System.out.println("End of main");
+    }
+}
+```
+Результат выполнения<br/>
+```
+myThread1 демон? : false; myThread2 демон? : false
+End of main
+Name = Thread-0, i = 0
+Name = Thread-1, i = 0
+Name = Thread-1, i = 1
+...
+```

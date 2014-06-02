@@ -137,5 +137,32 @@ public class Person implements Externalizable {
 }
 ```
 ## Сериализация XML
+Реализуем интерфейс `Externalizable`<br/>
+В нем пишем методы `writeXml` и `readXml`, в которых реализуем логику записи и чтения объекта в xml<br/>
+```java
+    public void writeXml(OutputStream outputStream){
+        XMLOutputFactory outputFactory = XMLOutputFactory.newInstance();
+        XMLStreamWriter writer;
+        try{
+            writer = outputFactory.createXMLStreamWriter(outputStream, "utf-8");
+            writer.writeStartDocument("utf-8", "1.0");
+            writer.writeStartElement("person");
+            writer.writeStartElement("lastName");
+            writer.writeCharacters(this.lastName);
+            writer.writeEndElement();
+            writer.writeStartElement("name");
+            writer.writeCharacters(this.name);
+            writer.writeEndElement();
+            writer.writeStartElement("age");
+            writer.writeCharacters(String.valueOf(this.age));
+            writer.writeEndElement();
+            writer.writeEndElement();
+            writer.writeEndDocument();
+            writer.close();
+        } catch (XMLStreamException e) {
+            e.printStackTrace();
+        }
+    }
+```
 
 [![IMAGE ALT TEXT HERE](http://img.youtube.com/vi/-d5PvZ0nlp0/default.jpg)](http://www.youtube.com/watch?v=8cOBo6uq95Y&list=PLOUJEo1gm88qM_xi49r57r5L_l7TyKL_B&index=5)

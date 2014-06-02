@@ -10,5 +10,6 @@
 6. [ООП](oop)
 7. [Исключения](exceptions)
 8. [Сериализация объектов](serialization )
+9. [Java Beans](java_beans)
 
 ### Часть 2

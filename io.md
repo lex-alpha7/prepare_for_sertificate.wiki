@@ -42,5 +42,4 @@ import java.io.StreamReader;
 BufferedReader reader = new BufferedReader( new InputStreamReader(System.in) )
 String fromConsole = reader.readLine();
 ```
-![](https://github.com/alexkhitev/prepare_for_sertificate/blob/master/src/ru/akhitev/prepare_for_sertificate/specialist/io/bufferedreader-class-explanation.gif)
-
+![pic](src/ru/akhitev/prepare_for_sertificate/specialist/io/bufferedreader-class-explanation.gif)

@@ -43,7 +43,8 @@ BufferedReader reader = new BufferedReader( new InputStreamReader(System.in) )
 String fromConsole = reader.readLine();
 ```
 ![pic](https://raw.githubusercontent.com/alexkhitev/prepare_for_sertificate/master/src/ru/akhitev/prepare_for_sertificate/specialist/io/bufferedreader-class-explanation.gif)
-## Запись в файл XML
+## Чтение/Запись в файл XML
+### Через XMLStreamReader/XMLStreamWriter
 Представление в виде дерева xml.<br/>
 Для того, чтобы создать класс (в javax.xml они все абстрактные) необходимо сначала создать фабрику, вызвав статический метод `newInstance` у класса `XMLOutputFactory`<br/>
 Вызывая методы `create` у полученной фабрики можно создавать различные объекты. Например, `XMLStreamWriter` (метод `createXMLStreamFactory`)<br/>
@@ -51,3 +52,91 @@ String fromConsole = reader.readLine();
 1. `writeStartDocument` - пишет заголовок<br/>
 2. `writeStartElement` - начало корневого элемента<br/>
 3. `writeCharacters` - просто запись символов
+
+[MainXML](https://github.com/alexkhitev/prepare_for_sertificate/blob/master/src/ru/akhitev/prepare_for_sertificate/specialist/io/MainXML.java)
+```java
+import javax.xml.stream.XMLOutputFactory;
+import javax.xml.stream.XMLStreamException;
+import javax.xml.stream.XMLStreamWriter;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
+...
+    public static void main(String[] args) throws FileNotFoundException, XMLStreamException {
+        XMLOutputFactory factory = XMLOutputFactory.newFactory();
+        XMLStreamWriter writer = factory.createXMLStreamWriter(
+                new FileOutputStream("test.xml"), "utf-8"
+        );
+        writer.writeStartDocument();
+        writer.writeStartElement("testElement");
+        writer.writeCharacters("test contains");
+        writer.writeEndElement();
+        writer.writeEndDocument();
+        writer.close();
+    }
+```
+[test.xml](https://github.com/alexkhitev/prepare_for_sertificate/blob/master/src/ru/akhitev/prepare_for_sertificate/specialist/io/test.xml)
+```xml
+<?xml version="1.0" ?>
+<testElement>
+  test contains
+</testElement>
+```
+### Через объектную модель
+`DocumentBuilder` отвечает за чтение потока и построение дерева.<br/>
+При вызове метода `parse` получается объект класса `Document`, который инкапсулирует в себе все дерево.<br/>
+С помощью метода `getElementsByTagName` объекта класса `Document` можно найти все узлы с заданным именем.
+
+[MainXML](https://github.com/alexkhitev/prepare_for_sertificate/blob/master/src/ru/akhitev/prepare_for_sertificate/specialist/io/MainXML.java)
+```java
+import org.w3c.dom.Document;
+import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
+import org.xml.sax.SAXException;
+
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.parsers.ParserConfigurationException;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+...
+        DocumentBuilderFactory documentBuilderFactory = DocumentBuilderFactory.newInstance();
+        DocumentBuilder documentBuilder = documentBuilderFactory.newDocumentBuilder();
+        Document document = documentBuilder.parse(
+                new FileInputStream("books.xml")
+        );
+        NodeList nodeList = document.getElementsByTagName("book");
+        for(int i = 0; i< nodeList.getLength(); i++){
+            Node node = nodeList.item(i);
+            System.out.println(
+                    node.getAttributes().getNamedItem("price").getNodeValue()
+            );
+            System.out.println(
+                    node.getFirstChild().getNodeValue().trim()
+            );
+        }
+```
+[https://github.com/alexkhitev/prepare_for_sertificate/blob/master/src/ru/akhitev/prepare_for_sertificate/specialist/io/books.xml](books.xml)
+```xml
+<?xml version="1.0" ?>
+<books>
+    <book price="500">
+        Book 1
+    </book>
+    <book price="300">
+        Book 2
+    </book>
+    <book price="400">
+        Book 3
+    </book>
+</books>
+```
+Вывод в консоли
+```
+500
+Book 1
+300
+Book 2
+400
+Book 3
+```

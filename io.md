@@ -43,3 +43,11 @@ BufferedReader reader = new BufferedReader( new InputStreamReader(System.in) )
 String fromConsole = reader.readLine();
 ```
 ![pic](https://raw.githubusercontent.com/alexkhitev/prepare_for_sertificate/master/src/ru/akhitev/prepare_for_sertificate/specialist/io/bufferedreader-class-explanation.gif)
+## Запись в файл XML
+Представление в виде дерева xml.<br/>
+Для того, чтобы создать класс (в javax.xml они все абстрактные) необходимо сначала создать фабрику, вызвав статический метод `newInstance` у класса `XMLOutputFactory`<br/>
+Вызывая методы `create` у полученной фабрики можно создавать различные объекты. Например, `XMLStreamWriter` (метод `createXMLStreamFactory`)<br/>
+После этого, методами `write` идет запись в поток каких то элементов.<br/>
+1. `writeStartDocument` - пишет заголовок<br/>
+2. `writeStartElement` - начало корневого элемента<br/>
+3. `writeCharacters` - просто запись символов

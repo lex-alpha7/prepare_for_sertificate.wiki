@@ -8,3 +8,4 @@
 5. [Коллекции](coolections)
 6. [ООП](oop)
 7. [Исключения](exceptions)
+8. [Дурной тон](bad_code)

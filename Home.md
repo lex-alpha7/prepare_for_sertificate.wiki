@@ -13,3 +13,4 @@
 9. [Java Beans](java_beans)
 
 ### Часть 2
+1. [Потоки](threads)

@@ -9,5 +9,6 @@
 5. [Коллекции](coolections)
 6. [ООП](oop)
 7. [Исключения](exceptions)
-8. [Сериализация объектов](serialization )<br/>
+8. [Сериализация объектов](serialization )
+
 ### Часть 2

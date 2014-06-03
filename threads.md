@@ -153,7 +153,7 @@ public class MyThread3 implements Runnable {
     }
 }
 ```
-Фрагмент [Main](https://github.com/alexkhitev/prepare_for_sertificate/blob/master/src/ru/akhitev/prepare_for_sertificate/specialist/threads/Main2.java)
+Фрагмент [Main](https://github.com/alexkhitev/prepare_for_sertificate/blob/master/src/ru/akhitev/prepare_for_sertificate/specialist/threads/Main.java)
 ```java
         MyThread3 myThread3 = new MyThread3(); // Демон
         System.out.printf("myThread1 демон? : %s; myThread2 демон? : %s; myThread3 демон? : %s\n"
@@ -168,6 +168,15 @@ myThread1 демон? : false; myThread2 демон? : false; myThread3 демо
 Name = Thread-0, i = 0
 Name = Thread-0, i = 1
 ...
+Name = Thread-1, i = 2
+Name = Thread-1, i = 3
+Name = Daemon-Thread, i = 0
+Name = Daemon-Thread, i = 1
+End of main
+Name = Daemon-Thread, i = 2
+Name = Daemon-Thread, i = 3
+Name = Thread-1, i = 4
+...
 Name = Thread-1, i = 25
 Name = Thread-1, i = 26
 Name = Thread-1, i = 27
@@ -175,4 +184,27 @@ Name = Daemon-Thread, i = 78
 Name = Thread-1, i = 28
 Name = Thread-1, i = 29
 Name = Daemon-Thread, i = 79
+```
+Система не мгновенно завершает поток-демон. Он еще может успеть много сделать уже после смерти потока-родителя.<br/>
+Точно предсказать, когда демон завершит работу невозможно. При каждом запуске `MyThread3` будет успевать вывести разное число чисел.<br/>
+Но если убрать `setDaemon(true)`, он доработал бы до конца<br/>
+
+## Ожидание завершения потока
+Фрагмент [Main](https://github.com/alexkhitev/prepare_for_sertificate/blob/master/src/ru/akhitev/prepare_for_sertificate/specialist/threads/Main2.java)
+```java
+        MyThread2 myThread2 = new MyThread2(); // Создание потока реализовано в конструкторе.
+        myThread2.thread.start(); // start вынесен в main, чтобы видеть, что это поток, а не объект
+        myThread2.thread.join(); // Ожидание завершения потока myThread2.thread
+        System.out.println("End of main");
+```
+Результат
+```
+Name = Thread-0, i = 0
+Name = Thread-0, i = 1
+Name = Thread-0, i = 2
+...
+Name = Thread-0, i = 27
+Name = Thread-0, i = 28
+Name = Thread-0, i = 29
+End of main
 ```

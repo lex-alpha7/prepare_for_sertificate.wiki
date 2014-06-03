@@ -113,7 +113,7 @@ public class Main {
         System.out.printf("myThread1 демон? : %s; myThread2 демон? : %s\n",myThread1.isDaemon(), myThread2.thread.isDaemon());
         myThread1.start();
         myThread2.thread.start(); // start вынесен в main, чтобы видеть, что это поток, а не объект
-
+        ...
         System.out.println("End of main");
     }
 }
@@ -128,3 +128,51 @@ Name = Thread-1, i = 1
 ...
 ```
 То есть, если потоки не демоны, они не завершатся автоматически при завершении основного потока
+
+## Демон
+[MyThread2](https://github.com/alexkhitev/prepare_for_sertificate/blob/master/src/ru/akhitev/prepare_for_sertificate/specialist/threads/MyThread3.java)
+```java
+public class MyThread3 implements Runnable {
+    private Thread thread;
+    private String THREAD_NAME = "Daemon-Thread";
+
+    public MyThread3(){
+        thread = new Thread(this); // Можно было старт реализовать тут же
+        thread.setDaemon(true);
+        thread.setName(THREAD_NAME);
+    }
+
+    @Override
+    public void run() {
+        for (int i=0; i<130; i++)
+            System.out.printf("Name = %s, i = %d\n", Thread.currentThread().getName(), i);
+    }
+
+    public Thread getThread(){
+        return thread;
+    }
+}
+```
+Фрагмент [Main](https://github.com/alexkhitev/prepare_for_sertificate/blob/master/src/ru/akhitev/prepare_for_sertificate/specialist/threads/Main2.java)
+```java
+        MyThread3 myThread3 = new MyThread3(); // Демон
+        System.out.printf("myThread1 демон? : %s; myThread2 демон? : %s; myThread3 демон? : %s\n"
+                ,myThread1.isDaemon(), myThread2.thread.isDaemon(), myThread3.getThread().isDaemon());
+        myThread1.start();
+        myThread2.thread.start(); // start вынесен в main, чтобы видеть, что это поток, а не объект
+        myThread3.getThread().start();
+```
+Результат
+```
+myThread1 демон? : false; myThread2 демон? : false; myThread3 демон? : true
+Name = Thread-0, i = 0
+Name = Thread-0, i = 1
+...
+Name = Thread-1, i = 25
+Name = Thread-1, i = 26
+Name = Thread-1, i = 27
+Name = Daemon-Thread, i = 78
+Name = Thread-1, i = 28
+Name = Thread-1, i = 29
+Name = Daemon-Thread, i = 79
+```

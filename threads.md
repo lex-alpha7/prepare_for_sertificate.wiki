@@ -16,6 +16,13 @@
 `setDaemon` - позволяет создавать вспомогательный поток.<br/>
 `getState` - позволяет просмотреть состояние потока (стартовал, работает, завершен).<br/>
 ## Запуск потока
+Старт потока осуществляется путем вызова метода `strat`. Но настоящий момент старта предсказать невозможно.<br/>
+Если написать
+```java
+thread1.start();
+thread2.start();
+```
+Каждый раз они все равно будут стартовать по разному.
 ### Класс, наследник Thread
 <u>Запуск своего потока:</u><br/>
 1. Создать экземпляр класса, наследника `Thread`<br/>
@@ -190,12 +197,14 @@ Name = Daemon-Thread, i = 79
 Но если убрать `setDaemon(true)`, он доработал бы до конца<br/>
 
 ## Ожидание завершения потока
-Фрагмент [Main](https://github.com/alexkhitev/prepare_for_sertificate/blob/master/src/ru/akhitev/prepare_for_sertificate/specialist/threads/Main2.java)
+### Жесткое ожидание
+Без указания времени. Просто ждать, пока не завершится поток<br/>
+Фрагмент [Main2](https://github.com/alexkhitev/prepare_for_sertificate/blob/master/src/ru/akhitev/prepare_for_sertificate/specialist/threads/Main2.java)
 ```java
-        MyThread2 myThread2 = new MyThread2(); // Создание потока реализовано в конструкторе.
-        myThread2.thread.start(); // start вынесен в main, чтобы видеть, что это поток, а не объект
-        myThread2.thread.join(); // Ожидание завершения потока myThread2.thread
-        System.out.println("End of main");
+MyThread2 myThread2 = new MyThread2(); // Создание потока реализовано в конструкторе.
+myThread2.thread.start(); // start вынесен в main, чтобы видеть, что это поток, а не объект
+myThread2.thread.join(); // Ожидание завершения потока myThread2.thread
+System.out.println("End of main");
 ```
 Результат
 ```
@@ -208,3 +217,4 @@ Name = Thread-0, i = 28
 Name = Thread-0, i = 29
 End of main
 ```
+Желательно главный поток жестко не блокировать, чтобы не зависла вся программа, если завис один из потоков.<br/>

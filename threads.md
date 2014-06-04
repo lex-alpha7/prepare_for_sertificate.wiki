@@ -137,7 +137,7 @@ Name = Thread-1, i = 1
 То есть, если потоки не демоны, они не завершатся автоматически при завершении основного потока
 
 ## Демон
-[MyThread2](https://github.com/alexkhitev/prepare_for_sertificate/blob/master/src/ru/akhitev/prepare_for_sertificate/specialist/threads/MyThread3.java)
+[MyThread3](https://github.com/alexkhitev/prepare_for_sertificate/blob/master/src/ru/akhitev/prepare_for_sertificate/specialist/threads/MyThread3.java)
 ```java
 public class MyThread3 implements Runnable {
     private Thread thread;
@@ -218,3 +218,69 @@ Name = Thread-0, i = 29
 End of main
 ```
 Желательно главный поток жестко не блокировать, чтобы не зависла вся программа, если завис один из потоков.<br/>
+
+## Исключение в потоке
+Даже если побочный поток вылетет с исключением, главный поток нормально доработает.<br/>
+[MyThread4](https://github.com/alexkhitev/prepare_for_sertificate/blob/master/src/ru/akhitev/prepare_for_sertificate/specialist/threads/MyThread4.java)
+```java
+public class MyThread4 implements Runnable {
+    private Thread thread;
+    private String THREAD_NAME = "Thread-with-Exception";
+
+    public MyThread4(){
+        thread = new Thread(this); // Можно было старт реализовать тут же
+        thread.setName(THREAD_NAME);
+    }
+
+    @Override
+    public void run() {
+        int n =0;
+        for (int i=0; i<130; i++)
+            n = 1/i; // Тут будет исключение
+    }
+
+    public Thread getThread(){
+        return thread;
+    }
+}
+```
+Фрагмент [Main](https://github.com/alexkhitev/prepare_for_sertificate/blob/master/src/ru/akhitev/prepare_for_sertificate/specialist/threads/Main.java)
+```java
+...
+MyThread4 myThread4 = new MyThread4(); // С исключением
+...
+myThread3.getThread().start();
+myThread4.getThread().start();
+System.out.println("End of main");
+```
+Результат выполнения
+```
+Exception in thread "Thread-with-Exception" java.lang.ArithmeticException: / by zero
+myThread1 демон? : false; myThread2 демон? : false; myThread3 демон? : true
+	at ru.akhitev.prepare_for_sertificate.specialist.threads.MyThread4.run(MyThread4.java:19)
+Name = Thread-1, i = 0
+	at java.lang.Thread.run(Thread.java:724)
+Name = Thread-0, i = 0
+Name = Thread-0, i = 1
+...
+Name = Thread-1, i = 28
+Name = Thread-1, i = 29
+Name = Daemon-Thread, i = 30
+Name = 
+```
+
+## Завершение потока
+### Используя return
+Лучший способ завершения потока: `return`, так как это естественное окончание потока<br/>
+### Используя метод setDaemon
+Позволяет избавится от ситуации, например, закрытия приложения пользователем при получении данных<br/>
+### Устаревшие методы управление из-вне
+Устаревшие способы управление потоком:<br/>
+1. `suspend`<br/>
+2. `resume`<br/>
+3. `stop`<br/>
+Плохая ситуация, например.
+Извне вызывается метод `stop` и виртуальная машина грубо завершила поток. Пи этом, он не успел сохранить данные в базу или еще что нибудь. <br/>
+### Правильное завершение из-вне
+Действующий способ завершения потока:<br/>
+`interrupt`<br/>

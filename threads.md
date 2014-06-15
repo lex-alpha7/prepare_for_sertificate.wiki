@@ -278,6 +278,58 @@ Name =
 ## Завершение потока
 ### Используя return
 Лучший способ завершения потока: `return`, так как это естественное окончание потока<br/>
+Фрагмент [MyThread5](https://github.com/alexkhitev/prepare_for_sertificate/blob/master/src/ru/akhitev/prepare_for_sertificate/specialist/threads/MyThread5.java)
+```java
+public class MyThread5 implements Runnable {
+    private Thread thread;
+    private volatile boolean cancel=false;
+...
+   @Override
+    public void run() {
+        double d=1.0;
+        for (int i=0; i<30; i++){
+            if(isCancel()) //Проверка на отмену из-вне
+                return;
+            for(int j=0; j<1000000;j++)
+                d=d*d/d;
+        }
+    }
+...
+   public void setCancel(boolean cancel){
+        this.cancel=cancel;
+    }
+
+    public boolean isCancel(){
+        return cancel;
+    }
+```
+Фрагмент [Main4]    @Override
+    public void run() {
+        double d=9999.0;
+        for (int i=0; i<30; i++){
+            if(isCancel()) //Проверка на отмену из-вне
+                return;
+            for(int j=0; j<1000000;j++)
+                d=d*d/d;
+        }
+    }    @Override
+    public void run() {
+        double d=9999.0;
+        for (int i=0; i<30; i++){
+            if(isCancel()) //Проверка на отмену из-вне
+                return;
+            for(int j=0; j<1000000;j++)
+                d=d*d/d;
+        }
+    }(https://github.com/alexkhitev/prepare_for_sertificate/blob/master/src/ru/akhitev/prepare_for_sertificate/specialist/threads/Main3.java)
+```java
+        MyThread5 myThread5 = new MyThread5(); // Создание потока реализовано в конструкторе.
+        myThread5.getThread().start(); // start вынесен в main, чтобы видеть, что это поток, а не объект
+        Thread.sleep(1000); // приостановить текущий поток
+        //myThread5.getThread().interrupt(); // завершить поток, если сработал блок с ожиданием. Его там сейчас нет.
+        myThread5.setCancel(true); // установка флага, для завершения потока
+        System.out.println("End of main");
+```
 ### Используя метод setDaemon
 Позволяет избавится от ситуации, например, закрытия приложения пользователем при получении данных<br/>
 ### Устаревшие методы управление из-вне
@@ -293,6 +345,40 @@ Name =
 Работает только на ожиданиях<br/>
 Если поток находится в состоянии ожидания, будет выброшено `InterruptedException`.<br/>
 Тем самым можно задать правильную бизнес-логику (за счет `try/catch`), которая должна выполнится при завершении<br/>
+`InterruptedException` можно выбрасывать напрямую, чтобы попасть в блок логики завершения потока. Например, по переменной, изменяемой из-вне
+[MyThread6](https://github.com/alexkhitev/prepare_for_sertificate/blob/master/src/ru/akhitev/prepare_for_sertificate/specialist/threads/MyThread6.java)
+```java
+    @Override
+    public void run() {
+        try{
+            double d=9999.0;
+            for (int i=0; i<30; i++){
+                if(isCancel()) //Проверка на отмену из-вне
+                    throw new InterruptedException(); // так мым попадем в блок catch, в котором можно заложить шаги завершения потока
+                for(int j=0; j<1000000;j++)
+                    d=d*d/d;
+            }
+        }catch(InterruptedException ex){
+            ex.printStackTrace();
+        }
+    }
+```
 
 ## Приостановка методом sleep
 `sleep` - статический метод и может быть вызван только для текущего потока<br/>
+
+## Слово volatile
+Требуется компилятору, чтобы запретить оптимизацию в отношении указанной переменной.
+Например, если компилировать [MyThread5](https://github.com/alexkhitev/prepare_for_sertificate/blob/master/src/ru/akhitev/prepare_for_sertificate/specialist/threads/MyThread5.java) отдельно, то компилятор может удалить условие ```if(isCancel())```, так как нигде в тексте класса, переменная cancel не меняет свое значение.
+```java
+    @Override
+    public void run() {
+        double d=9999.0;
+        for (int i=0; i<30; i++){
+            if(isCancel()) //Проверка на отмену из-вне
+                return;
+            for(int j=0; j<1000000;j++)
+                d=d*d/d;
+        }
+    }
+```

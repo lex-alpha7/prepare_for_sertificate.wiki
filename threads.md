@@ -430,7 +430,175 @@ Thread Thread-1, value is 20
 ```
 У каждого потока `threadLocal` будет своя. Следовательно, не нужна синхронизация. При попытки обращения, поток будет работать со своей `threadLocal`
 ## Синхронизация потоков
-Если есть общие данные, значит нужна синхронизация.<br/>
+Если есть общие данные, значит нужна синхронизация. Объект синхронизации, как дверь в защищенную область.<br/>
 Допустим, есть переменная `n=5` два потока 'th1' и `th2`, каждом из которых `n++`.<br/>
 В большинстве случаев в конце будет `n==7`, но иногда `n==6`. Поток `th1` взял значение `n==5` и тут его процессорное время кончилось (так как инкремент не атомарная операция). Поток `th2` взял значение `n==5` и увеличил его. Положил в `n=6`. Поток `th1` продолжил выполняться и увеличил взятое ранее значение 5 на 1 и положил `n=6`. Итог - дальше все не правильно.<br/>
-Код с снихронизацией должен быть минимален. Иначе, будет излишнее ожидание, для устранения которого и используются потоки.<br/>
+Код с синхронизацией должен быть минимален. Иначе, будет излишнее ожидание, для устранения которого и используются потоки.<br/>
+### Варианты синхронизации:
+```java
+synchronized type method(args-list){
+    //synchronized method body
+}
+```
+```java
+synchronized(objref){
+    // synchronized statements        
+}
+```
+Один поток зашел в этот блок, используя синхронизованный объект. Пока он из этого блока не выйдет, другие потоки, которым нужна эта переменная, будут ждать (`BLOCKED`) перед этим блоком.<br/>
+Лучше использовать второй и защищать только то, что нужно. Иначе, другие потоки будут ждать, пока первый поток выполнит все тело метода. Итог - неоправданный простой.<br/>
+[Main5](https://github.com/alexkhitev/prepare_for_sertificate/blob/master/src/ru/akhitev/prepare_for_sertificate/specialist/threads/Main5.java)
+```java
+class Data{
+    int count=0;
+    static int countSt=0;
+}
+class MyThread implements Runnable{
+    Data obj;
+    MyThread(Data d){
+        obj=d;
+        new Thread(this).start();
+    }
+    // Методы, реализующий накладку, если не сделать синхронизацию
+    void Add(){
+        try{
+            Thread.sleep(10);
+            int n=obj.count;
+            n++;
+            Thread.sleep(10);
+            obj.count=n;
+        }catch(InterruptedException ex){ }
+    }
+    // Методы, реализующий накладку, если не сделать синхронизацию
+    static void AddStatic(){
+        try{
+            Thread.sleep(10);
+            int n=Data.countSt;
+            n++;
+            Thread.sleep(10);
+            Data.countSt=n;
+        }catch(InterruptedException ex){ }
+    }
+    public void run(){
+        for(int i=0;i<10;i++) Add();
+        for(int i=0;i<10;i++) AddStatic();
+    }
+}
+
+public class Main5 {
+    public static void main(String[] args) throws Exception{
+        // Обид объект на оба потока
+        Data d = new Data();
+        MyThread t1 = new MyThread(d);
+        MyThread t2 = new MyThread(d);
+        Thread.sleep(1000);
+        System.out.println(d.count);
+        System.out.println(Data.countSt);
+    }
+```
+В результате не 20 и 20, а:
+```
+10
+10
+```
+Исправление ситуации, используя синхронизацию методов в классе `SynchronyzedMethodsMyThread` в [Main5](https://github.com/alexkhitev/prepare_for_sertificate/blob/master/src/ru/akhitev/prepare_for_sertificate/specialist/threads/Main5.java)
+```java
+public class Main5 {
+    public static void main(String[] args) throws Exception{
+        // Обид объект на оба потока
+        Data d = new Data();
+        //MyThread t1 = new MyThread(d);
+        //MyThread t2 = new MyThread(d);
+        SynchronyzedMethodsMyThread t1 = new SynchronyzedMethodsMyThread(d);
+        SynchronyzedMethodsMyThread t2 = new SynchronyzedMethodsMyThread(d);
+        Thread.sleep(1000);
+        System.out.println(d.count);
+        System.out.println(Data.countSt);
+    }
+}
+...
+class SynchronyzedMethodsMyThread implements Runnable{
+    Data obj;
+    SynchronyzedMethodsMyThread(Data d){
+        obj=d;
+        new Thread(this).start();
+    }
+    // Методы, реализующий накладку, если не сделать синхронизацию
+    synchronized void Add(){
+        try{
+            Thread.sleep(10);
+            int n=obj.count;
+            n++;
+            Thread.sleep(10);
+            obj.count=n;
+        }catch(InterruptedException ex){ }
+    }
+    // Методы, реализующий накладку, если не сделать синхронизацию
+    synchronized static void AddStatic(){
+        try{
+            Thread.sleep(10);
+            int n=Data.countSt;
+            n++;
+            Thread.sleep(10);
+            Data.countSt=n;
+        }catch(InterruptedException ex){ }
+    }
+    public void run(){
+        for(int i=0;i<10;i++) Add();
+        for(int i=0;i<10;i++) AddStatic();
+    }
+}
+```
+Результат:
+```
+10
+20
+```
+Поправился счетчик, который со `static`, так как там был синхронизован сам класс (объект класс, который содержит метаинформацию. Один.) `SynchronyzedMethodsMyThread`, в отличии от другого счетчика, в котором синхронизировался объект класса `this`. То есть, в случае с методом `Add()`, получилось 2 двери в защищенную область (в каждом экземпляре своя), в то время, как у AddStatic - одна.
+```java
+    synchronized void Add(){
+        try{
+            Thread.sleep(10);
+            int n=obj.count;
+            n++;
+            Thread.sleep(10);
+            obj.count=n;
+        }catch(InterruptedException ex){ }
+    }
+```
+равно
+```java
+    void Add(){
+        try{
+            synchronized (this){
+                Thread.sleep(10);
+                int n=obj.count;
+                n++;
+                Thread.sleep(10);
+                obj.count=n;
+            }
+        }catch(InterruptedException ex){ }
+    }
+```
+А
+```java
+    synchronized static void AddStatic(){
+        try{
+            Thread.sleep(10);
+            int n=Data.countSt;
+            n++;
+            Thread.sleep(10);
+            Data.countSt=n;
+        }catch(InterruptedException ex){ }
+    }
+```
+равно
+```java
+    void AddStatic(){
+        try{
+            synchronized (SynchronyzedMethodsMyThread.class){
+                 ...
+            }
+        }catch(InterruptedException ex){ }
+    }
+```

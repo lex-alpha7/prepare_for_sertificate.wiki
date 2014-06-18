@@ -382,3 +382,49 @@ public class MyThread5 implements Runnable {
         }
     }
 ```
+## Совместное использование данных потоками
+### Локальная память потока
+Данные потока хранятся в локальной памяти потока. В том числе, текущее состояние. Чтобы при возврате процессора к выполнению потока, поток начал выполнятся с того места, на котором остановился.<br/>
+В том числе, в локальную память потока можно помещать свои данные. Так их можно обезопасить с точки зрения потоков.<br/>
+Разместить данные в локальной памяти потока можно использовать класс `ThreadLocal`<br/>
+```java
+private static void ThreadLocal<Integer>threadLocal=
+    new ThreadLocal<Integer>(){
+        protected Integer initialValue(){
+            return new Integer(0);
+        }
+    }
+;
+```
+Тип можно задать только ссылочный (видно из использования generic).<br/>
+[Main4](https://github.com/alexkhitev/prepare_for_sertificate/blob/master/src/ru/akhitev/prepare_for_sertificate/specialist/threads/Main4.java)
+```java
+public class Main4 {
+    private static ThreadLocal<Integer> threadLocal = new ThreadLocal<Integer>(){
+        @Override
+        protected Integer initialValue(){
+            return new Random().nextInt(100);
+        }
+    };
+
+    public static void main(String[] args) {
+        threadLocal.set(new Random().nextInt(100));
+        Runnable runnable = new Runnable(){
+            public void run(){
+                threadLocal.set(new Random().nextInt(100));
+                System.out.printf("Thread %s, value is %d\n", Thread.currentThread().getName(),threadLocal.get());
+            }
+        };
+        for(int i=0;i<3;i++)
+            (new Thread(runnable)).start();
+        System.out.printf("Main Thread value is %d\n",threadLocal.get());
+    }
+}
+```
+Вывод
+```
+Thread Thread-0, value is 45
+Thread Thread-2, value is 34
+Main Thread value is 6
+Thread Thread-1, value is 20
+```

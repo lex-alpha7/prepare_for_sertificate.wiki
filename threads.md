@@ -594,7 +594,7 @@ class SynchronyzedMethodsMyThread implements Runnable{
 ```
 равно
 ```java
-    void AddStatic(){
+    static void AddStatic(){
         try{
             synchronized (SynchronyzedMethodsMyThread.class){
                  ...
@@ -602,3 +602,83 @@ class SynchronyzedMethodsMyThread implements Runnable{
         }catch(InterruptedException ex){ }
     }
 ```
+Использование обоих видов синхронизации
+```java
+public class Main5 {
+    public static void main(String[] args) throws Exception{
+        // Обид объект на оба потока
+        Data d = new Data();
+        //MyThread t1 = new MyThread(d);
+        //MyThread t2 = new MyThread(d);
+        //SynchronyzedMethodsMyThread t1 = new SynchronyzedMethodsMyThread(d);
+        //SynchronyzedMethodsMyThread t2 = new SynchronyzedMethodsMyThread(d);
+        SynchronyzedBothConstructionsMyThread t1 = new SynchronyzedBothConstructionsMyThread(d);
+        SynchronyzedBothConstructionsMyThread t2 = new SynchronyzedBothConstructionsMyThread(d);
+        Thread.sleep(1000);
+        System.out.println(d.count);
+        System.out.println(Data.countSt);
+    }
+}
+...
+class SynchronyzedBothConstructionsMyThread implements Runnable{
+    Data obj;
+    SynchronyzedBothConstructionsMyThread(Data d){
+        obj=d;
+        new Thread(this).start();
+    }
+    // Методы, реализующий накладку, если не сделать синхронизацию
+    void Add(){
+        try{
+            synchronized (obj){
+                Thread.sleep(10);
+                int n=obj.count;
+                n++;
+                Thread.sleep(10);
+                obj.count=n;
+            }
+        }catch(InterruptedException ex){ }
+    }
+    // Методы, реализующий накладку, если не сделать синхронизацию
+    synchronized static void AddStatic(){
+        try{
+            Thread.sleep(10);
+            int n=Data.countSt;
+            n++;
+            Thread.sleep(10);
+            Data.countSt=n;
+        }catch(InterruptedException ex){ }
+    }
+    public void run(){
+        for(int i=0;i<10;i++) Add();
+        for(int i=0;i<10;i++) AddStatic();
+    }
+}
+```
+Результат:
+```
+20
+20
+```
+Плюсы такой реализации `Add()` в том, что синхронизируется объект `obj`. Если передали разные объекты - то синхронизации не будет (не нужна), а если один - синхронизация разрешит конфликт.<br/>
+## Взаимодействие потоков
+`wait()` и `notify()` могут быть вызваны только внутри блока `synchronized`.
+`wait()` должен быть вызван внутри блок `try{...}catch(InterruptedException ex){...}`, так как только `interupt` может выбить поток из этого ожидания.<br/>
+Пример взаимодействия с флажком [Test](https://github.com/alexkhitev/prepare_for_sertificate/blob/master/src/ru/akhitev/prepare_for_sertificate/specialist/threads/Test.java)
+```java
+class Test{
+    boolean ready=false;
+    synchronized void waitFor(){
+        while(!ready) try {
+            wait();
+        } catch (InterruptedException e) {
+            System.out.println("Interrupted...");
+        }
+    }
+
+    synchronized void goNow(){
+        ready = true;
+        notify();
+    }
+}
+```
+Причем идет не `BLOCKED`, а `WAIT`. То есть, дается возможность еще кому то работать с ресурсами.<br/>

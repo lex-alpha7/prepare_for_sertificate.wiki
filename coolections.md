@@ -157,3 +157,13 @@ Collections.sort(array);
         reader.close();
         Arrays.sort(numbers, Collections.reverseOrder());
 ```
+### Максимальное число в коллекции
+```java
+        BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
+        List<Integer> numberList = new ArrayList<Integer>();
+        numberList.add(Integer.parseInt(reader.readLine()));
+        numberList.add(Integer.parseInt(reader.readLine()));
+        numberList.add(Integer.parseInt(reader.readLine()));
+        numberList.add(Integer.parseInt(reader.readLine()));
+        System.out.println(Collections.max(numberList));
+```

@@ -682,3 +682,106 @@ class Test{
 }
 ```
 Причем идет не `BLOCKED`, а `WAIT`. То есть, дается возможность еще кому то работать с ресурсами.<br/>
+[Main6](https://github.com/alexkhitev/prepare_for_sertificate/blob/master/src/ru/akhitev/prepare_for_sertificate/specialist/threads/Main6.java)
+```java
+public class Main6 extends Thread{
+    private boolean suspended = false; // приостановлен
+    private boolean terminated = false; // закончен
+
+    public Main6(){
+        suspended = false;
+        terminated = false;
+    }
+
+    public Main6(boolean susp){
+        suspended=susp;
+        terminated=false;
+    }
+
+    public void terminate(){
+        terminated = true;
+    }
+
+    public void my_resume(){
+        if(suspended){
+            suspended=false;
+            synchronized (this){
+                notify();
+            }
+            System.out.println("go...");
+        }
+    }
+
+    public boolean is_suspended(){
+        return suspended;
+    }
+
+    public void my_suspend(){
+        if(!suspended)
+            suspended=true;
+    }
+
+    public boolean is_suspend(){
+        return suspended;
+    }
+
+    @Override
+    public void run(){
+        int count = 0;
+        try{
+            // Проверка флага. Если флаг завершения true - закончить работу
+            while(!terminated){
+                synchronized (this){
+                    // Проверка флага. Если будет вызван notify, снова будет проверка флага. Если true - дальше wait
+                    while(suspended) wait();
+                }
+                System.out.printf("Count = %d\n", count++);
+                Thread.sleep(100);
+            }
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public static void main(String[] args) throws Exception{
+        Main6 thr = new Main6();
+        thr.start();
+
+        for(int i=0; i<3; i++){
+            Thread.sleep(1000);
+            if(thr.is_suspend())
+                thr.my_resume();
+            else
+                thr.my_suspend();
+        }
+        thr.my_resume();
+        thr.terminate();
+        thr.join();
+    }
+}
+```
+Результат:
+```
+Count = 0
+Count = 1
+Count = 2
+Count = 3
+Count = 4
+Count = 5
+Count = 6
+Count = 7
+Count = 8
+Count = 9
+go...
+Count = 10
+Count = 11
+Count = 12
+Count = 13
+Count = 14
+Count = 15
+Count = 16
+Count = 17
+Count = 18
+Count = 19
+go...
+```

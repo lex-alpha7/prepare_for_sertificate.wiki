@@ -147,3 +147,13 @@ List l = new ArrayList( Arrays.asList( names ) );
 ```java
 Collections.sort(array);
 ```
+### Сортировка по убыванию
+```java
+        BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
+        Integer[] numbers = new Integer[3];
+        numbers[0]=Integer.parseInt(reader.readLine());
+        numbers[1]=Integer.parseInt(reader.readLine());
+        numbers[2]=Integer.parseInt(reader.readLine());
+        reader.close();
+        Arrays.sort(numbers, Collections.reverseOrder());
+```

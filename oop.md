@@ -244,7 +244,7 @@ public class Main{
 ## finalize
 Этот метод вызывается у объекта перед тем, как его уничтожит java-машина. Фактически - противоположность конструктора. К примеру, в нем можно освобождать ресурсы, используемые объектом. Этот метод есть у `Object`, следовательно, у каждого объекта.
 ```java
-Class SomeClass
+class SomeClass
 {
 	String name;
 
@@ -253,9 +253,9 @@ Class SomeClass
 		this.name = name;
 	}
 	
-	pritected void finalize() throws Throwable
+	protected void finalize() throws Throwable
 	{
-		System.out.printf("%s destroued", name);
+		System.out.printf("%s destroyed", name);
 	}
 }
 ```

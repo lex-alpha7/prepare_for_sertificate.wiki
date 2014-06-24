@@ -240,3 +240,22 @@ public class Main{
 ```java
 <AccType extends Number>
 ```
+
+## finalize
+Этот метод вызывается у объекта перед тем, как его уничтожит java-машина. Фактически - противоположность конструктора. К примеру, в нем можно освобождать ресурсы, используемые объектом. Этот метод есть у `Object`, следовательно, у каждого объекта.
+```java
+Class SomeClass
+{
+	String name;
+
+	public SomeClass(String name)
+	{
+		this.name = name;
+	}
+	
+	pritected void finalize() throws Throwable
+	{
+		System.out.printf("%s destroued", name);
+	}
+}
+```

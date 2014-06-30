@@ -165,6 +165,10 @@ Collections.sort(array);
         reader.close();
         Arrays.sort(numbers, Collections.reverseOrder());
 ```
+Либо
+```java
+        Collections.reverse(numbers);
+```
 ### Максимальное число в коллекции
 ```java
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));

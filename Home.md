@@ -8,6 +8,7 @@
 4. [Типы данных](data_types)<br/>
 5. [Коллекции](coolections)<br/>
 6. [ООП](oop)<br/>
+7. [Проблемные ситуации](throwable)<br/>
 7. [Исключения](exceptions)<br/>
 8. [Сериализация объектов](serialization )<br/>
 9. [Java Beans](java_beans)<br/>

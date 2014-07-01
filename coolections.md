@@ -213,3 +213,18 @@ Collections.sort(array);
         numberList.add(Integer.parseInt(reader.readLine()));
         System.out.println(Collections.max(numberList));
 ```
+## Создание массива ArrayList'ов
+```java
+        ArrayList<String>[] result =new ArrayList[2];
+        ArrayList<String> temp = new ArrayList<String>();
+        temp.add("1 1");
+        temp.add("1 2");
+        temp.add("1 3");
+        temp = new ArrayList<String>();
+        result[0] = temp;
+        temp.add("2 1");
+        temp.add("2 2");
+        temp.add("2 3");
+        result[1] = temp;
+        return result;
+```

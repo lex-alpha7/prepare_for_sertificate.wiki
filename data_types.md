@@ -73,3 +73,50 @@ System.out.println( timeFormatter.format( cal.getTime() ) );
 DateFormat timeFormatterUS = DateFormat.getTimeInstance( DateFormat.LONG, new Locale("en","us") ); // длинный формат для usa. 3:55:59 PM MSD
 System.out.println(timeFormatterUS.format( cal.getTime() ) );
 ```
+## Литералы
+Данные, которые записаны прямо в java-коде<br/>
+Примеры:<br/>
+```java
+"some text" // String
+115 // int
+0.256 // float
+12.3223f // float
+12.33333d // double
+'T' // char
+'5' // char
+'\u1234' // char
+24324L // long
+true // boolean
+false // boolean
+null // Object
+```
+## Приведение типов
+В результате выполнения кода
+```java
+float f = 3 / 5;
+```
+будет получено значение `0`. Так как происходит деление двух чисел типа `int`.<br/>
+Чтобы получить корректный результат необходимо хотя бы одно из чисел было дробным. Тогда числа будут преобразованы в дробные и уже потом поделены.<br/>
+Пример:<br/>
+```java
+float f = 3.0f / 5.0f;
+```
+```java
+float f = 3.0f / 5;
+```
+```java
+float 3 / 5.0f;
+```
+При участии переменных, можно делать так:
+```java
+int a = 3, b = 5;
+float f = (a*1.0f)/b;
+```
+```java
+int a = 3, b = 5;
+float f = a/(b*1.0f);
+```
+```java
+int a = 3, b = 5;
+float f = (a*1.0f)/(b*1.0f);
+```

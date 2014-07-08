@@ -6,7 +6,7 @@ ServerSocketChannel serverChannel = ServerSocketChannel.open();
 Selector selector = Selector.open();
 serverChannel.socket().bind(new InetSocketAdress(port));
 serverChannel.configureBlocking(false);
-serverChannel.register(selector, SelectionKey.OP_ACCEPT);
+serverChannel.register(selector, SelectionKey.OP_ACCEPT); // Регистрация канала
 while(thrue){
 	selector.select(); // Ожидание данных
 	Interator iterator = selector.selectKeys().iterator(); // Узнаем, у кого именно есть данные

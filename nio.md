@@ -8,8 +8,8 @@ serverChannel.socket().bind(new InetSocketAdress(port));
 serverChannel.configureBlocking(false);
 serverChannel.register(selector, SelectionKey.OP_ACCEPT);
 while(thrue){
-	selector.select();
-	Interator iterator = selector.selectKeys().iterator();
+	selector.select(); // Ожидание данных
+	Interator iterator = selector.selectKeys().iterator(); // Узнаем, у кого именно есть данные
 	while(therator.hasNext()){
 		SelectionKey key = (SelectionKey) iterator.next();
 		if (key.isAcceptable()){

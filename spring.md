@@ -47,6 +47,7 @@ xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.sprin
 </bean>
 </beans>
 ```
+## IoC
 Для Inversion of Control и Dependency Injection
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>

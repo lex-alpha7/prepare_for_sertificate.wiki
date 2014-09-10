@@ -109,3 +109,44 @@ public class Hello {
     }
 }
 ```
+### IoC в java
+```java
+package main;
+
+import org.springframework.context.support.ClassPathXmlApplicationContext;
+
+public class Country {
+
+    private Capital capital;
+    
+    /* public Country(){
+     * 	capital = new Capital();
+     * }
+     * 
+     * В закомментированном коде есть проблема:
+     * класс Country слишком сильно привязан к классу Capital и контролирует его.
+     * Намного лучше было бы, если класс Country получал объект класса Capital.
+     * Такая смена контроля и называется Inversion of Control, то есть инверсия контроля.
+     * Для осуществления данной инверсии нам необходимо применить Dependency Injection, то есть инъекцию зависимости.
+     * Делается это в конфигурационном файле Spring. 
+     * Для Capital нужно добавить геттеры и сеттеры
+     */
+    
+    public Country(){
+        capital = new Capital();
+    }
+    
+    public void setCapital(Capital c){
+        capital = c;
+    }
+    
+    public Capital getCapital(){
+        return capital;
+    }
+    
+    public static void main(String []args){
+        ClassPathXmlApplicationContext ac = new ClassPathXmlApplicationContext(new String[] {"config.xml"});
+        Country Russia = (Country) ac.getBean("country");
+    }
+}
+```

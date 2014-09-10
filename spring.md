@@ -1,3 +1,4 @@
+## Конфигурация XML
 Самая суть конфигурационного файла находится в тегах bean. В этом теге необходимо указать id(по нему вы получите этот bean в вашей javaпрограмме), class (имя класса, которое представляет этот bean. Если класс находится в пакетах, то указывается так: пакет1.пакет2.пакетN.ИмяКласса). И уже внутри этого тега вы можете задать конфигурацию объекта этого класса.
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -47,7 +48,7 @@ xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.sprin
 </bean>
 </beans>
 ```
-## IoC
+### IoC
 Для Inversion of Control и Dependency Injection
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -65,6 +66,7 @@ xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.sprin
 </bean>
 </beans>
 ```
+### Singleton
 Указание фабричного метода в атрибуте factory-method. Для синглтона
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -77,4 +79,33 @@ xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.sprin
 <bean id="capital" class="main.Capital" factory-method="getInstance">
 </bean>
 </beans>
+```
+## Применение в java
+```java
+package main;
+
+import org.springframework.context.support.ClassPathXmlApplicationContext;
+
+public class Hello {
+    private String s;
+    
+    public Hello(String str){
+        s = str;
+    }
+    
+    public void sayHi(){
+        System.out.println(s);
+    }
+    
+    public static void main(String []args){
+        // Параметр у конструктора класса ClassPathXmlApplicationContext является массив String, так как таких конфигурационных файлов может быть несколько. 
+        // Также вместоClassPathXmlApplicationContext можно использоватьFileSystemXmlApplicationContext,
+        // который используется абсолютно также с той разнице, что путь к config.xml нужно будет указывать полностью. 
+        ClassPathXmlApplicationContext ac = new ClassPathXmlApplicationContext(new String[] {"config.xml"});//показываем Spring где лежит файл конфигурации
+        // Необходимый bean мы получаем с помощью метода getBean(String)
+        // Обратите внимание, что полученный beanмы явно преобразовываем к типу нашего класса.
+        Hello h = (Hello) ac.getBean("hello");//указываем id нашего bean-а
+        h.sayHi();
+    }
+}
 ```

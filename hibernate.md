@@ -74,6 +74,9 @@ public class Student {
     }   
 }
 ```
+### Связывание таблиц
+В Hibernate для связи таблиц предусмотрены следующие виды аннотаций: `@OneToOne`, `@OneToMany`, `@ManyToOne`, `@ManyToMany.`<br/>
+С помощью аннотации `@JoinTable` мы указываем, какое поле является внешним ключом к текущей таблице.<br/>
 ## hibernate.cfg.xml
 ```xml
 <!DOCTYPE hibernate-configuration PUBLIC 
@@ -303,4 +306,90 @@ public class Main {
         }       
     }
 }
+```
+## Запросы
+### Criteria
+```java
+// Объект Criteria создается с помощью метода createCriteria экземпляра класса Session
+Criteria crit = session.createCriteria(Student.class); //создаем критерий запроса
+crit.setMaxResults(50);//ограничиваем число результатов
+List studs = crit.list();//помещаем результаты в список
+
+// Сужение выборки осуществляется следующим образом:
+List studs = session.createCriteria(Student.class)
+    .add( Expression.like("name", "Ivanov%") )
+    .add( Expression.between("age", 18, 25) )
+    .list();
+
+List studs = session.createCriteria(Student.class)
+    .add( Expression.like("name", "_van%") )
+    .add( Expression.or(
+        Expression.eq( "age", new Integer(20) ),
+        Expression.isNull("age")
+    ) )
+    .list();
+
+List studs = session.createCriteria(Student.class)
+    .add( Expression.in( "name", new String[] { "Ivanov Ivan", "Petrov Petia", "Zubin Egor" } ) )
+    .add( Expression.disjunction()
+        .add( Expression.isNull("age") )
+        .add( Expression.eq("age", new Integer(20) ) )
+        .add( Expression.eq("age", new Integer(21) ) )
+        .add( Expression.eq("age", new Integer(22) ) )
+    ) )
+    .list();
+// Expression.like — указывает шаблон, где ‘_’ — любой один символ, ‘%’ — любое количество символов
+// Expression.isNull — значение поля равно NULL.
+// Expression.between — ‘age’ — имя поля, 18 — минимальное значение указанного поля, 25 — его максимальное значение
+// Expression.in — указывает диапазон значений конкретного поля
+// Expression.disjunction, Expression.or — дизъюнкция (OR) — объединяет в себе несколько других выражений оператором ИЛИ.
+// Expression.eq — определяет равенство поля какому-то значению.
+
+// Результаты также можно отсортировать:
+List studs = sess.createCriteria(Student.class)
+    .add( Expression.like("name", "Iv%")
+    .addOrder( Order.asc("name") )//по возрастанию
+    .addOrder( Order.desc("age") )//по убыванию
+    .list();
+    
+// Также есть возможность запроса по данным экземпляра класса:
+Student s = new Student();
+s.setName("Ivanov Ivan");
+s.setAge(20l);
+List results = session.createCriteria(Student.class)
+    .add( Example.create(s) )
+    .list();
+    
+// Example также можно настраивать:
+Example example = Example.create(s)
+    .excludeZeroes()           //исключает поля с нулевыми значениями
+    .excludeProperty("name")  //исключает поле "name"
+    .ignoreCase()              //задает независимое от регистра сравнение строк
+    .enableLike();             //использует like для сравнения строк
+List results = session.createCriteria(Student.class)
+    .add(example)
+    .list();
+```
+### SQL
+```java
+// Запрос на выборку
+sess.createSQLQuery("select * from Student").addEntity(Student.class).list();
+sess.createSQLQuery("select id, name, age from Student").addEntity(Student.class).list();
+// В createSQLQuery задается сам SQL запрос, а с помощью addEntity указывается, какая сущность ожидается в результате
+
+// В запросах также можно указывать параметры:
+Query query = session.createSQLQuery("select * from Student where name like ?").addEntity(Student.class);
+List result = query.setString(0, "Ivan%").list();
+query = session.createSQLQuery("select * from Student where name like :name").addEntity(Student.class);
+List result = query.setString("name", "Ivan%").list();
+```
+### HQL
+```java
+// Если запрос с помощью SQL производился методом createSQLQuery, то в HQL будет просто createQuery.
+List<Student> studs = (List<Student>)session.createQuery("from Student order by name").list();
+
+// Select в начале запроса можно не указывать. Поскольку HQL — объектно-ориентированный язык, то значение полей можно выбрать и так:
+List<String> names = (List<String>)session.createQuery("select stud.name from Student stud order by name").list();
+// А еще можно и так:
+List result = session.createQuery("select new list(stud, name, stud.age) from Student as stud").list();
 ```

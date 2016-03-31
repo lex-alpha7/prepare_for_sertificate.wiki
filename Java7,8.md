@@ -1,4 +1,71 @@
 # Java7,8
+## Кратко:
+* try-with-resources Statement
+* Path
+ * getFileName()
+ * getRoot()
+ * for (Path element : testFilePath)
+ * toUri()
+ * toAbsolutePath()
+ * normalize()
+* Files
+ * Files.isSameFile(path1, path2)
+ * Files.exists(path, LinkOption.NOFOLLOW_LINKS)
+ * Files.isDirectory(path, LinkOption.NOFOLLOW_LINKS)
+ * Files.isReadable(path), Files.isWritable(path), Files.isExecutable(path)
+ * Files.getAttribute(path, "creationTime"), Files.getAttribute(path, "lastModifiedTime", LinkOption.NOFOLLOW_LINKS)
+ * Files.copy(pathSource, pathDestination). если существует, java.nio.file.FileAlreadyExistsException
+ * Files.move(pathSource, pathDestination, StandardCopyOption.REPLACE_EXISTING)
+ * Files.delete(pathSource) Если каталог не пустой DirectoryNotEmptyException и NoSuchFileException, если не существет
+ * Files.walkFileTree(pathSource, new MyFileVisitor())
+ * watchService = path.getFileSystem().newWatchService()
+* Lambda
+ * (String firstStr, String secondStr) -> Integer.compare(firstStr.length(),secondStr.length())
+ * () -> { for (int i = 0; i < 1000; i++) doWork(); }
+ * (String firstStr, String secondStr) -> {
+    if (firstStr.length() < secondStr.length()) return -1;
+    else if (firstStr.length() > secondStr.length()) return 1;
+    else return 0;
+}
+ * (final String var) -> ...
+ * (@NonNull String var) -> ...
+ * @FunctionalInterface
+ * button.setOnAction(System.out::println); из button.setOnAction(event -> System.out.println(event));
+ * Arrays.sort(strs, String::compareToIgnoreCase)
+ * Stream<Button> stream = strs.stream().map(Button::new);
+* Метод по умолчанию
+ * interface Person {
+    long getId();
+    default String getFirstName() { return "Jack"; }
+}
+* stream
+ * Создание
+  * someCollection.stream()
+  * Stream.of("a1", "a2", "a3");
+  * Arrays.stream(array);
+  * Stream.builder().add("a1").add("a2").add("a3").build()
+  * collection.parallelStream();
+ * Конвейерных методы
+  * filter
+  * skip
+  * distinct без дубликатов
+  * map преобразует
+  * limit ограничивает выборку
+  * sorted
+  * mapToInt, mapToDouble, mapToLong Маппинг в стрим примитивных типов
+ * Терминальные методы
+  * findFirst
+  * findAny
+  * collect Представляет в виде указанной коллекции
+  * count
+  * anyMatch Если переданное условие true хотя бы для одного
+  * noneMatch, allMatch
+  * min Возвращает минимальный элемент по полученному на вход компаратору
+  * max
+  * forEach
+  * reduce Возвращение одного значения полученного по вычислинею
+ 
+
 ## The try-with-resources Statement
 ```java
 static String readFirstLineFromFile(String path) throws IOException {

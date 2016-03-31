@@ -22,3 +22,14 @@
 3. [Spring](spring)
 4. [AJAX](ajax)
 5. [HIBERNATE](hibernate)
+
+### Подготовка к Epam
+1. [Java7,8](Java7,8)
+2. [Spring 4](Spring 4)
+3. [JPA / Hibernate / JDBC](JPA / Hibernate / JDBC)
+4. [RESTful WS / SOAP](RESTful WS / SOAP)
+5. [JBoss WildFly](JBoss WildFly)
+6. [MySQL / MS SQL / Oracle / MongoDB](MySQL / MS SQL / Oracle / MongoDB)
+7. [Google Guava, Hazelcast, Apache Felix, Apache Solr, Apache Camel, BigData, Hadoop](Google Guava, Hazelcast, Apache Felix, Apache Solr, Apache Camel, BigData, Hadoop)
+8. [Scrum, Kanban, Waterfall](Scrum, Kanban, Waterfall)
+9. [unit-tests, TDD, BDD](unit-tests, TDD, BDD)
